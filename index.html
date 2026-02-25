@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Интерактив-квест: Рецепторы в действии</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Comic Sans MS", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #2b1c29;
+      background:
+        radial-gradient(circle at top left, #ffe6f5 0, #ffc6e0 30%, #ff9cc7 60%, #ff7fb2 100%);
+      display: flex;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1200px;
+      background: rgba(255, 245, 249, 0.94);
+      border-radius: 24px;
+      padding: 24px 28px 32px;
+      box-shadow: 0 18px 60px rgba(140, 44, 96, 0.45);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .app::before {
+      content: "";
+      position: absolute;
+      inset: -80px;
+      background-image:
+        linear-gradient(transparent 96%, rgba(255, 192, 218, 0.4) 100%),
+        linear-gradient(90deg, transparent 96%, rgba(255, 192, 218, 0.4) 100%);
+      background-size: 50px 50px, 50px 50px;
+      opacity: 0.45;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 28px;
+      letter-spacing: 0.03em;
+      text-align: center;
+      text-shadow: 0 2px 6px rgba(134, 42, 84, 0.3);
+    }
+
+    .subtitle {
+      text-align: center;
+      margin-bottom: 18px;
+      font-size: 15px;
+      opacity: 0.9;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff9fcf, #ffd1eb);
+      color: #3d1230;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(168, 58, 110, 0.4);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7);
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .progress-summary {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    #showProgressBtn {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      background: linear-gradient(135deg, #ff7fb5, #ffb6da);
+      color: #2b061b;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(155, 30, 90, 0.5);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+
+    #showProgressBtn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 20px rgba(155, 30, 90, 0.7);
+      filter: brightness(1.03);
+    }
+
+    #showProgressBtn:active {
+      transform: translateY(1px);
+      box-shadow: 0 4px 10px rgba(155, 30, 90, 0.6);
+    }
+
+    .progress-panel {
+      display: none;
+      margin-bottom: 18px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(255, 183, 214, 0.2);
+      border: 1px solid rgba(255, 140, 190, 0.6);
+      font-size: 14px;
+    }
+
+    .progress-bar-wrapper {
+      margin-top: 6px;
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 999px;
+      height: 12px;
+      overflow: hidden;
+      box-shadow: inset 0 0 6px rgba(155, 30, 90, 0.2);
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ff66a3, #ffaad5);
+      transition: width 0.25s ease-out;
+    }
+
+    .progress-text {
+      margin-top: 3px;
+      font-size: 13px;
+      opacity: 0.9;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 1024px) {
+      .grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 768px) {
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .app {
+        padding: 18px 16px 24px;
+      }
+    }
+
+    .card {
+      background: radial-gradient(circle at top left, #ffe9f5, #ffc4de);
+      border-radius: 18px;
+      padding: 10px 10px 12px;
+      box-shadow: 0 10px 24px rgba(168, 52, 108, 0.5);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-height: 130px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+      cursor: pointer;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(168, 52, 108, 0.65);
+      filter: brightness(1.02);
+    }
+
+    .card.completed {
+      background: radial-gradient(circle at top left, #ffeef8, #c9ffd4);
+      box-shadow: 0 10px 26px rgba(46, 141, 93, 0.7);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-title {
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge.state {
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    .badge.state.completed {
+      background: rgba(188, 255, 206, 0.9);
+      color: #145c32;
+    }
+
+    .badge.state.locked {
+      background: rgba(255, 255, 255, 0.4);
+      color: #7e4c6b;
+    }
+
+    .open-btn {
+      margin-top: 4px;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 10px;
+      width: 100%;
+      font-weight: 700;
+      font-size: 13px;
+      background: rgba(255, 255, 255, 0.9);
+      cursor: pointer;
+      box-shadow: 0 5px 10px rgba(146, 41, 90, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .open-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 7px 14px rgba(146, 41, 90, 0.5);
+      background: #ffffff;
+    }
+
+    .open-btn:disabled {
+      cursor: default;
+      opacity: 0.7;
+      box-shadow: none;
+    }
+
+    .question-block {
+      margin-top: 6px;
+      padding: 6px 6px 8px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.92);
+      font-size: 12px;
+      animation: fadeIn 0.18s ease-out;
+    }
+
+    .question-text {
+      margin: 0 0 6px;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    .answers {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 6px;
+    }
+
+    .answers label {
+      display: flex;
+      align-items: flex-start;
+      gap: 4px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .answers input[type="radio"] {
+      margin-top: 2px;
+    }
+
+    .check-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #ff8bbb, #ffc2dd);
+      color: #2b061b;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(158, 38, 89, 0.6);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .check-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 7px 14px rgba(158, 38, 89, 0.8);
+    }
+
+    .check-btn:disabled {
+      opacity: 0.7;
+      cursor: default;
+      box-shadow: none;
+    }
+
+    .feedback {
+      margin-top: 4px;
+      font-size: 11px;
+      min-height: 14px;
+    }
+
+    .feedback.ok {
+      color: #0f7c3b;
+      font-weight: 600;
+    }
+
+    .feedback.err {
+      color: #b81a47;
+      font-weight: 600;
+    }
+
+    .hint {
+      font-size: 11px;
+      opacity: 0.8;
+      margin-top: 2px;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(4px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+
+    .shake {
+      animation: shake 0.2s linear;
+    }
+
+    @keyframes shake {
+      0% { transform: translateX(0); }
+      25% { transform: translateX(-2px); }
+      50% { transform: translateX(2px); }
+      75% { transform: translateX(-2px); }
+      100% { transform: translateX(0); }
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255, 119, 167, 0.95);
+      color: #fff;
+      font-size: 13px;
+      box-shadow: 0 10px 26px rgba(143, 24, 76, 0.8);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 10;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <h1>Интерактив-квест: «Рецепторы в действии»</h1>
+  <div class="subtitle">Нажимай карточки по порядку, отвечай на вопросы и следи за своим прогрессом 💫</div>
+
+  <div class="chips">
+    <div class="chip"><span class="chip-dot"></span>10 карточек • выполняем по шагам</div>
+    <div class="chip"><span class="chip-dot"></span>У каждой карточки есть «Проверить»</div>
+    <div class="chip"><span class="chip-dot"></span>Нежно-розовая тема: кубики и окна</div>
+  </div>
+
+  <div class="top-bar">
+    <div class="progress-summary" id="progressSummary">Пройдено: 0 / 10 карточек</div>
+    <button id="showProgressBtn">Показать прогресс</button>
+  </div>
+
+  <div class="progress-panel" id="progressPanel">
+    <div>Отслеживание прогресса:</div>
+    <div class="progress-bar-wrapper">
+      <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+    <div class="progress-text" id="progressText">0% — начало пути, все рецепторы ещё впереди 🌸</div>
+  </div>
+
+  <div class="grid" id="cardsContainer">
+    <!-- Карточки создаются скриптом -->
+  </div>
+
+  <div class="toast" id="toast">Сначала заверши предыдущую карточку 💡</div>
+</div>
+
+<script>
+  const questions = [
+    {
+      text: "Какие рецепторы реагируют на изменение температуры кожи?",
+      options: [
+        "Механорецепторы",
+        "Терморецепторы",
+        "Ноцицепторы",
+        "Фоторецепторы"
+      ],
+      correct: 1
+    },
+    {
+      text: "Какие рецепторы воспринимают прикосновение, давление и вибрацию?",
+      options: [
+        "Механорецепторы",
+        "Хеморецепторы",
+        "Терморецепторы",
+        "Ноцицепторы"
+      ],
+      correct: 0
+    },
+    {
+      text: "Как называют рецепторы, воспринимающие боль?",
+      options: [
+        "Барорецепторы",
+        "Ноцицепторы",
+        "Терморецепторы",
+        "Осморецепторы"
+      ],
+      correct: 1
+    },
+    {
+      text: "Человек обжёг руку о горячую плиту. Какие рецепторы обеспечивают ощущение именно боли?",
+      options: [
+        "Только терморецепторы",
+        "Только механорецепторы",
+        "Ноцицепторы",
+        "Фоторецепторы"
+      ],
+      correct: 2
+    },
+    {
+      text: "Вы чувствуете вибрацию телефона в кармане. Какие рецепторы особенно активны?",
+      options: [
+        "Ноцицепторы",
+        "Механорецепторы",
+        "Терморецепторы",
+        "Хеморецепторы"
+      ],
+      correct: 1
+    },
+    {
+      text: "Где больше всего болевых рецепторов?",
+      options: [
+        "В кончиках пальцев и коже",
+        "В костной ткани",
+        "В ногтях",
+        "В самой мозговой ткани"
+      ],
+      correct: 0
+    },
+    {
+      text: "Что произойдёт, если терморецепторы перестанут работать?",
+      options: [
+        "Человек не сможет двигаться",
+        "Человек перестанет чувствовать тепло и холод",
+        "Исчезнет чувство вкуса",
+        "Пропадёт слух"
+      ],
+      correct: 1
+    },
+    {
+      text: "С помощью каких структур рецепторы передают сигнал в мозг?",
+      options: [
+        "Через эритроциты",
+        "Через мышечные волокна",
+        "Через чувствительные нейроны",
+        "Непосредственно через кости"
+      ],
+      correct: 2
+    },
+    {
+      text: "Главная роль боли для организма — это…",
+      options: [
+        "Эстетическая (ощущать красоту)",
+        "Защитная, предупреждает об опасности",
+        "Помогает быстрее расти",
+        "Повышает температуру тела"
+      ],
+      correct: 1
+    },
+    {
+      text: "Какие рецепторы помогают контролировать положение тела и растяжение мышц?",
+      options: [
+        "Фоторецепторы",
+        "Механорецепторы (в мышцах и суставах)",
+        "Терморецепторы",
+        "Ноцицепторы"
+      ],
+      correct: 1
+    }
+  ];
+
+  const cardsContainer = document.getElementById("cardsContainer");
+  const progressSummary = document.getElementById("progressSummary");
+  const progressPanel = document.getElementById("progressPanel");
+  const progressFill = document.getElementById("progressFill");
+  const progressText = document.getElementById("progressText");
+  const showProgressBtn = document.getElementById("showProgressBtn");
+  const toast = document.getElementById("toast");
+
+  let currentIndex = 0; // какая карточка доступна сейчас
+  let completedCount = 0;
+
+  function showToast() {
+    toast.classList.add("visible");
+    setTimeout(() => toast.classList.remove("visible"), 1600);
+  }
+
+  function updateProgress() {
+    const total = questions.length;
+    const percent = Math.round((completedCount / total) * 100);
+    progressSummary.textContent = `Пройдено: ${completedCount} / ${total} карточек`;
+    progressFill.style.width = percent + "%";
+
+    let text;
+    if (percent === 0) {
+      text = "0% — начало пути, все рецепторы ещё впереди 🌸";
+    } else if (percent < 50) {
+      text = percent + "% — неплохое начало, рецепторы просыпаются ✨";
+    } else if (percent < 100) {
+      text = percent + "% — почти финиш, осталось немного 💪";
+    } else {
+      text = "100% — квест пройден! Ты отлично разобрался с рецепторами 🎉";
+    }
+    progressText.textContent = text;
+  }
+
+  function createCard(q, index) {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.dataset.index = index;
+
+    const header = document.createElement("div");
+    header.className = "card-header";
+
+    const title = document.createElement("div");
+    title.className = "card-title";
+    title.textContent = "Открой меня";
+
+    const badges = document.createElement("div");
+
+    const qBadge = document.createElement("span");
+    qBadge.className = "badge";
+    qBadge.textContent = "Вопрос " + (index + 1);
+
+    const stateBadge = document.createElement("span");
+    stateBadge.className = "badge state";
+    stateBadge.textContent = index === 0 ? "Доступно" : "Закрыто";
+    if (index > 0) stateBadge.classList.add("locked");
+
+    badges.appendChild(qBadge);
+    badges.appendChild(stateBadge);
+
+    header.appendChild(title);
+    header.appendChild(badges);
+
+    const openBtn = document.createElement("button");
+    openBtn.className = "open-btn";
+    openBtn.textContent = "Открой меня";
+
+    const questionBlock = document.createElement("div");
+    questionBlock.className = "question-block";
+    questionBlock.style.display = "none";
+
+    const questionText = document.createElement("p");
+    questionText.className = "question-text";
+    questionText.textContent = q.text;
+
+    const answersDiv = document.createElement("div");
+    answersDiv.className = "answers";
+
+    q.options.forEach((opt, i) => {
+      const label = document.createElement("label");
+      const input = document.createElement("input");
+      input.type = "radio";
+      input.name = "q" + index;
+      input.value = i;
+      label.appendChild(input);
+      label.appendChild(document.createTextNode(opt));
+      answersDiv.appendChild(label);
+    });
+
+    const checkBtn = document.createElement("button");
+    checkBtn.className = "check-btn";
+    checkBtn.textContent = "Проверить";
+
+    const feedback = document.createElement("div");
+    feedback.className = "feedback";
+
+    const hint = document.createElement("div");
+    hint.className = "hint";
+    hint.textContent = "Сначала выбери вариант ответа, затем нажми «Проверить».";
+
+    questionBlock.appendChild(questionText);
+    questionBlock.appendChild(answersDiv);
+    questionBlock.appendChild(checkBtn);
+    questionBlock.appendChild(feedback);
+    questionBlock.appendChild(hint);
+
+    card.appendChild(header);
+    card.appendChild(openBtn);
+    card.appendChild(questionBlock);
+
+    // логика открытия карточки
+    openBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const cardIdx = parseInt(card.dataset.index, 10);
+      if (cardIdx > currentIndex) {
+        card.classList.add("shake");
+        showToast();
+        setTimeout(() => card.classList.remove("shake"), 220);
+        return;
+      }
+      questionBlock.style.display =
+        questionBlock.style.display === "none" ? "block" : "none";
+      stateBadge.textContent = "Открыто";
+      stateBadge.classList.remove("locked");
+    });
+
+    // логика проверки ответа
+    checkBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const selected = questionBlock.querySelector("input[type='radio']:checked");
+      if (!selected) {
+        feedback.textContent = "Выбери хотя бы один вариант.";
+        feedback.className = "feedback err";
+        return;
+      }
+      const answerIdx = parseInt(selected.value, 10);
+      if (answerIdx === q.correct) {
+        feedback.textContent = "Верно! Карточка пройдена ✅";
+        feedback.className = "feedback ok";
+        card.classList.add("completed");
+        stateBadge.textContent = "Готово";
+        stateBadge.classList.add("completed");
+        checkBtn.disabled = true;
+        openBtn.disabled = true;
+        completedCount++;
+        if (currentIndex === index && currentIndex < questions.length - 1) {
+          currentIndex++;
+          // открыть доступ к следующей карточке
+          const nextCard = cardsContainer.querySelector(
+            `.card[data-index="${currentIndex}"]`
+          );
+          if (nextCard) {
+            const nextState = nextCard.querySelector(".badge.state");
+            nextState.textContent = "Доступно";
+            nextState.classList.remove("locked");
+          }
+        }
+        updateProgress();
+      } else {
+        feedback.textContent = "Не совсем так, попробуй ещё раз 🔁";
+        feedback.className = "feedback err";
+        card.classList.add("shake");
+        setTimeout(() => card.classList.remove("shake"), 220);
+      }
+    });
+
+    return card;
+  }
+
+  // Создаём все карточки
+  questions.forEach((q, idx) => {
+    const card = createCard(q, idx);
+    cardsContainer.appendChild(card);
+  });
+
+  updateProgress();
+
+  showProgressBtn.addEventListener("click", () => {
+    const isVisible = progressPanel.style.display === "block";
+    progressPanel.style.display = isVisible ? "none" : "block";
+    showProgressBtn.textContent = isVisible ? "Показать прогресс" : "Скрыть прогресс";
+  });
+</script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
